@@ -1,7 +1,6 @@
-version: '3.4'
-
 services:
   app:
+    image: octoshell_app
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -25,7 +24,10 @@ services:
     image: redis:7.0.15-alpine
 
   sidekiq:
-    image: docker_app
+    image: octoshell_app
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     depends_on:
         - app
         - database

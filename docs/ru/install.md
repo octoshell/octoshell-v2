@@ -5,12 +5,13 @@
 ## Быстрая установка демонстрационной версии в Docker (не для producation)
 
 Важно: после удаление контейнера все данные пропадут.
-Требования: Docker и Docker Composer
+Требования: Docker Engine и плагин Docker Compose (`docker compose`)
 
 1. выполните `git clone https://github.com/octoshell/octoshell-v2.git`
 1. выполните `cd octoshell-v2/docker`
-1. выполните `docker-compose up -d --build`
-1. откройте в браузере `127.0.0.1:35000` (логин: `admin@octoshell.ru`, пароль: `123456`)
+1. выполните `docker compose up -d --build`
+1. создайте базу и заполните её данными: `docker compose exec app bundle exec rails db:setup`
+1. откройте в браузере `127.0.0.1:3000` (логин: `admin@octoshell.ru`, пароль: `123456`)
 
 
 ## Установка и запуск

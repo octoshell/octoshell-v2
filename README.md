@@ -10,32 +10,34 @@ The project is set up to work with the Visual Studio Code editor (check .vscode 
 To verify that Language Server Protocol features are deeply integrated in your editor: open engines/core/app/controllers/core/admin/projects_controller.rb and check that lenses like "Jump to view" appeared above some methods.    
 
 ## Install Octoshell inside  docker container (NOT for production)
-Requires: docker-compose  >= 5.0.1
+Requires: Docker Engine with the Docker Compose plugin (`docker compose`). Docker Compose v2 or newer is recommended.
  .vscode/settings.json and config/database.yml are populated automically every time the docker container is launched. 
 ### Installation. 
 1. copy repo `git clone https://github.com/octoshell/octoshell-v2.git`
 1. If you use dev containers:
-    1. Install the dev-containers extension in your editor (Visual Studio Code etc.).
-    1. Run container
-1. Pure docker-compose without dev containers:
+    1. Install the Dev Containers extension in your editor (Visual Studio Code etc.).
+    1. Open the repository root in VS Code and run **Dev Containers: Reopen in Container** (`F1`). Use **Dev Containers: Rebuild and Reopen in Container** if the image must be rebuilt.
+1. Using Docker Compose directly (without dev containers):
     1. execute `cd docker`
-    1. build and run containers `docker-compose up`. Add `-d` flag for detached mode: run containers in background. Now your containers are launched, you can press  ctrl + c to turn them off.
-    1. check status of containers `docker-compose ps`
-1. install database and run seeds.rb while your containers are running: `docker-compose exec app bundle exec rails db:setup`
+    1. build and run containers `docker compose up --build`. Add `-d` flag for detached mode: run containers in background. Now your containers are launched, you can press  ctrl + c to turn them off.
+    1. check status of containers `docker compose ps`
+1. install database and run seeds.rb while your containers are running: `docker compose exec app bundle exec rails db:setup`
 1. visit `http://localhost:3000/` (login: `admin@octoshell.ru`, password: `123456`)
 ### Usage
 
 Here Octoshell is run inside isolated container. This introduces difficulties, espcially for inexperienced developers, and can overwhelm advantages of fast and easy installation compared to direct installation. When you run rails server in development environment, you expect some code changes to take effect after next request is sent (F5 driven development). It works here too, thanks to bind mounts: octoshell-v2 directory on the host machine is mounted into a container. Postgres database is saved inside volume, so you can stop and start containers as much as you like without data loss.
 
-But still sometimes you have to run commands inside container. These commands have to be started with `docker-compose exec app` or you can run bash
-`docker-compose exec app bash` when the containers are running. But it can not help when you have to bundle and the app container is turned off. Just write `bundle install` in `docker/entrypoints/docker-entrypoint.sh` instead of `rails server` command.
+But still sometimes you have to run commands inside container. These commands have to be started with `docker compose exec app` or you can run bash
+`docker compose exec app bash` when the containers are running. But it can not help when you have to bundle and the app container is turned off. Just write `bundle install` in `docker/entrypoints/docker-entrypoint.sh` instead of `rails server` command.
 
 The Letter-opener gem opens for you sent emails via browser. It is not possible for docker, but you can read all sent emails here `http://localhost:3000/admin/letter_opener`  
 
-- Start the containers: `docker-compose up`
-- Stop the containers: `docker-compose down`
-- Read stdout of containers, when in detached mode: `docker-compose logs`
-- Reinstall container: `docker-compose build` (you might need to remove volumes sometimes)
+- Start the containers: `docker compose up` (add `--build` on the first run or after changing `docker/Dockerfile`)
+- Stop the containers: `docker compose down`
+- Read stdout of containers, when in detached mode: `docker compose logs`
+- Reinstall container: `docker compose build` (you might need to remove volumes sometimes)
+
+The compose file builds a single image named `octoshell_app` and uses it for both the `app` and `sidekiq` services, so a clean first start only requires `docker compose up --build`.
 
 ## Installation and starting
 
@@ -201,12 +203,13 @@ Scope: one of engines or 'base' for main app or other files (README, deployment,
 ## Быстрая установка демонстрационной версии в Docker (не для producation)
 
 Важно: после удаление контейнера все данные пропадут.
-Требования: Docker и Docker Composer
+Требования: Docker Engine и плагин Docker Compose (`docker compose`)
 
 1. выполните `git clone https://github.com/octoshell/octoshell-v2.git`
 1. выполните `cd octoshell-v2/docker`
-1. выполните `docker-compose up -d --build`
-1. откройте в браузере `127.0.0.1:35000` (логин: `admin@octoshell.ru`, пароль: `123456`)
+1. выполните `docker compose up -d --build`
+1. создайте базу и заполните её данными: `docker compose exec app bundle exec rails db:setup`
+1. откройте в браузере `127.0.0.1:3000` (логин: `admin@octoshell.ru`, пароль: `123456`)
 
 
 ## Установка и запуск

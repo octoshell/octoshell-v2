@@ -6,12 +6,13 @@ https://users.parallel.ru/
 ## Running in docker for quick evaluation (NOT for production)
 
 Important: all data is lost if you delete the container.
-Requires: Docker and Docker Composer
+Requires: Docker Engine and the Docker Compose plugin (`docker compose`)
 
 1. execute `git clone https://github.com/octoshell/octoshell-v2.git`
 1. execute `cd octoshell-v2/docker`
-1. execute `docker-compose up -d --build`
-1. visit `127.0.0.1:35000` (login: `admin@octoshell.ru`, password: `123456`)
+1. execute `docker compose up -d --build`
+1. create and seed the database: `docker compose exec app bundle exec rails db:setup`
+1. visit `127.0.0.1:3000` (login: `admin@octoshell.ru`, password: `123456`)
 
 ## Installation and starting
 

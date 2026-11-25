@@ -986,7 +986,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_02_193841) do
     t.datetime "time", precision: nil
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.index ["id"], name: "jobstat_digest_float_data_pkey"
     t.index ["job_id"], name: "index_jobstat_digest_float_data_on_job_id"
   end
 
