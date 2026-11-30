@@ -1,0 +1,52 @@
+// Personal Kilo Code configuration for the Octoshell dev container.
+//
+// This template is intentionally NOT named devcontainer.json, so VS Code
+// does not pick it up as part of the shared project configuration.
+//
+// Usage:
+//   cp .devcontainer/local/devcontainer.kilo.example.json \
+//      .devcontainer/local/devcontainer.json
+//
+// The resulting devcontainer.json is ignored by .gitignore in this directory.
+// Then run "Dev Containers: Reopen in Container" and select
+// "octoshell (Kilo)" in the configuration picker.
+//
+// Provider keys are read from the host's ~/.local/share/kilo/auth.json.
+// Container sessions live in the octoshell-kilo-data volume, so the host
+// and container can run Kilo at the same time without sharing kilo.db.
+// Keep features/extensions below in sync with ../devcontainer.json.
+// To reset the container's Kilo sessions: docker volume rm octoshell-kilo-data
+{
+  "name": "octoshell (Kilo)",
+  "dockerComposeFile": "../../docker/docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/app",
+
+  // Make sure the host-side mount sources exist before the container starts.
+  "initializeCommand": "mkdir -p \"$HOME/.config/kilo\" \"$HOME/.local/share/kilo\" && { [ -f \"$HOME/.local/share/kilo/auth.json\" ] || printf '{}\\n' > \"$HOME/.local/share/kilo/auth.json\"; }",
+
+  // Shared with the host: global Kilo config and provider credentials.
+  // Container-only: kilo.db in a named volume, persisted across rebuilds.
+  "mounts": [
+    "source=${localEnv:HOME}/.config/kilo,target=/root/.config/kilo,type=bind",
+    "source=octoshell-kilo-data,target=/root/.local/share/kilo,type=volume",
+    "source=${localEnv:HOME}/.local/share/kilo/auth.json,target=/root/.local/share/kilo/auth.json,type=bind"
+  ],
+
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/rails/devcontainer/features/activestorage": {},
+    "ghcr.io/rails/devcontainer/features/postgres-client": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "kilocode.kilo-code",         // Kilo Code
+        "shopify.ruby-lsp",           // Ruby LSP
+        "craigmaslowski.erb",         // Erb
+        "sianglim.slim",              // Slim
+        "aliariff.vscode-erb-beautify" // Erb formatter
+      ]
+    }
+  }
+}
