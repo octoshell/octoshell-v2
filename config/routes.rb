@@ -710,6 +710,7 @@
 #       standalone GET  /standalone(.:format)                rails_db/dashboard#standalone
 
 require 'sidekiq/web'
+require 'sidekiq/cron/web'
 require 'admin_constraint'
 
 Octoshell::Application.routes.draw do

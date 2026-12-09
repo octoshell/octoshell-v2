@@ -1,0 +1,37 @@
+pack_expired:
+  cron: "0 0 * * *"
+  class: "Pack::PackWorker"
+  args: ["expired"]
+  queue: default
+
+delete_pending_users:
+  cron: "0 0 * * *"
+  class: "Authentication::DeletePendingUsersWorker"
+  queue: default
+
+fetch_inbox:
+  cron: "*/2 * * * *"
+  class: "ReceiveEmails::FetchInboxWorker"
+  queue: low
+
+log_node_states:
+  cron: "*/3 * * * *"
+  class: "Core::LogNodeStatesWorker"
+  args: [5, 8]
+  queue: job
+
+calculate_resources:
+  cron: "0 5 * * *"
+  class: "Core::SshWorker"
+  args: ["calculate_resources"]
+  queue: default
+
+enqueue_resource_sync:
+  cron: "20 5 * * *"
+  class: "Core::EnqueueResourceSyncWorker"
+  queue: default
+
+resource_usage_emails:
+  cron: "0 6 * * *"
+  class: "Core::ResourceUsageEmailsWorker"
+  queue: default

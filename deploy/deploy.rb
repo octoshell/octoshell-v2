@@ -2,7 +2,6 @@ require 'mina/bundler'
 require 'mina/rbenv'
 require 'mina/rails'
 require 'mina/git'
-require 'mina/whenever'
 
 # set :execution_mode, :printer
 
@@ -34,7 +33,7 @@ set :keep_releases, 1
 # old set :shared_paths, %w(public/uploads config/puma.rb config/settings.yml config/database.yml log vendor/bundle)
 set :shared_dirs, %w[public/uploads log secured_uploads public/images]
 set :shared_files, %w[config/puma.rb config/secrets.yml
-                      config/database.yml config/schedule.rb config/honeybadger.yml]
+                      config/database.yml config/sidekiq_cron.yml config/honeybadger.yml]
 set :force_asset_precompile, true
 set :rails_env, 'production'
 set :bundle_bin, 'bundle'
@@ -122,6 +121,8 @@ task first_deploy: :remote_environment do
     command 'hostname'
     command 'pwd'
     invoke :"git:clone"
+    shared_cron = "#{fetch(:deploy_to)}/shared/config/sidekiq_cron.yml"
+    command %(test -s #{shared_cron} || cp config/sidekiq_cron.yml #{shared_cron})
     invoke :"deploy:link_shared_paths"
     command 'gem install bundler:1.16.5'
     command 'bundle install'
@@ -132,15 +133,12 @@ task first_deploy: :remote_environment do
     command %(cp deploy/restart-all.sh ~)
     command %(cp deploy/exec-all.sh ~)
 
-    %w[schedule.rb honeybadger.yml].each do |file|
-      command %(cp config/#{file}.example  #{fetch(:deploy_to)}/shared/config/#{file})
-    end
+    command %(cp config/honeybadger.yml.example #{fetch(:deploy_to)}/shared/config/honeybadger.yml)
     command 'RAILS_ENV=production bundle exec rails db:create'
     command 'RAILS_ENV=production bundle exec rails db:migrate'
     command %(RAILS_ENV=production bundle exec rails runner deploy/init_db.rb)
     on :launch do
       invoke :"rbenv:load"
-      invoke :'whenever:update'
     end
     invoke :"deploy:cleanup"
   end
@@ -155,6 +153,8 @@ task deploy: :remote_environment do
     command 'hostname'
     command 'pwd'
     invoke :"git:clone"
+    shared_cron = "#{fetch(:deploy_to)}/shared/config/sidekiq_cron.yml"
+    command %(test -s #{shared_cron} || cp config/sidekiq_cron.yml #{shared_cron})
     invoke :"deploy:link_shared_paths"
     command 'rbenv local 3.2.9'
     command 'bundle install'
@@ -183,7 +183,6 @@ task deploy: :remote_environment do
     # command %{bundle exec whenever --update-crontab}
     on :launch do
       invoke :"rbenv:load"
-      invoke :'whenever:update'
     end
 
     invoke :"deploy:cleanup"
