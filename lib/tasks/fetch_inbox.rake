@@ -1,3 +1,3 @@
 task fetch_inbox: :environment do
-  ReceiveEmails::IMAPConnector.new.call
+  ReceiveEmails::IMAPConnector.with_connection(&:call)
 end

@@ -4,7 +4,7 @@ module ReceiveEmails
     sidekiq_options queue: :low, retry: false
 
     def perform
-      ReceiveEmails::IMAPConnector.new.call
+      ReceiveEmails::IMAPConnector.with_connection(&:call)
     end
   end
 end
